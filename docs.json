@@ -33,6 +33,7 @@
             "pages": [
               "index",
               "quickstart",
+              "guides/tuna-api",
               "authentication",
               "guides/workspaces",
               "guides/reliability",

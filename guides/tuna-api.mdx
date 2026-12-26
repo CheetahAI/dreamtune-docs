@@ -1,0 +1,80 @@
+---
+title: "Make a Tuna API request and check the charge"
+sidebarTitle: "Tuna API and billing"
+description: "Add test credit through Razorpay, create a personal key and check the input and output token charges for a chat completion."
+---
+
+This guide is for authorized accounts with access to the local Tuna developer
+console. The console uses Razorpay test mode. No real money changes hands.
+Tuna credit and keys belong to your personal account, separate from the
+[Dreamtune workspace wallet](/billing).
+
+## Add test credit
+
+1. Sign in to the Tuna developer console and open **Billing**. Note your **Available credit**.
+2. Under **Top up**, enter an amount from 1 to 100 USD with up to two decimal places.
+3. Select **Continue to Razorpay** and complete the test checkout.
+4. Check **Recent payments** for **Credited** and confirm that your available credit increased by the top-up amount.
+
+If checkout closes before confirmation, select **Refresh** beside the payment.
+An **Unconfirmed** payment has not added credit. Check its status before
+starting another checkout.
+
+## Create a personal key
+
+Open **API keys**. If you have an organization selected, choose **Switch to
+personal account** first. Select **Add new key** and save the key in your
+application's secret store. Keep it out of browser code, source control and logs.
+
+## Send one request
+
+Use the Tuna API address for your development environment. Send a
+`POST /v1/chat/completions` request with `Content-Type: application/json` and
+`Authorization: Bearer <personal-key>`. Replace the placeholder with your
+Tuna key on the server.
+
+```json
+{
+  "model": "tuna",
+  "messages": [
+    { "role": "user", "content": "What is the capital of Japan?" }
+  ],
+  "max_tokens": 32,
+  "stream": false
+}
+```
+
+Read the answer from `choices[0].message.content`. Record
+`usage.prompt_tokens` and `usage.completion_tokens` to check the charge.
+The `max_tokens` field limits output. Only the tokens used count toward the
+final charge.
+
+## Check the deduction
+
+| Token type | Response field | USD per million tokens |
+| --- | --- | ---: |
+| Input | `usage.prompt_tokens` | $0.30 |
+| Output | `usage.completion_tokens` | $0.60 |
+
+For example, 1,000 input tokens cost 0.00030 USD and 500 output tokens cost
+0.00030 USD. Together they use 0.00060 USD of credit.
+
+Open **Billing**, select **Refresh** and compare the token counts and cost in
+**Recent API charges** with your response. If this was the only activity,
+**Total spent** increases and **Available credit** falls by that amount once
+the reservation clears. Use **Usage** to review request counts, token totals
+and response times over a selected period.
+
+## Troubleshoot a request
+
+Tuna reserves credit before sending a request to the model. The reservation
+covers the full model context at the higher token rate, so it can exceed the
+final charge. Check **Reserved for requests** if available credit looks low.
+
+| Result | What to do |
+| --- | --- |
+| `401` or `403` | Check the bearer header and confirm that you used a valid personal Tuna key. |
+| `402 insufficient_credit` | Check available credit and outstanding reservations. Top up if needed. |
+| `429` | Wait for the rate limit to reset. |
+| `503` | Billing or inference may be unavailable. A successful top-up alone does not confirm that the model is ready. |
+| Timeout or interrupted stream | Check charges and reservations before sending another request. A reservation may remain until usage is confirmed. |
