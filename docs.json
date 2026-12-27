@@ -4,14 +4,14 @@
   "name": "Dreamtune",
   "description": "Build with models, tools, GPU compute and observability through one Dreamtune API key.",
   "colors": {
-    "primary": "#A83F29",
-    "light": "#FF8A70",
-    "dark": "#DC5238"
+    "primary": "#1047DA",
+    "light": "#A8CBFF",
+    "dark": "#3672FA"
   },
   "background": {
     "color": {
       "light": "#FFFFFF",
-      "dark": "#1B1A18"
+      "dark": "#0A1221"
     }
   },
   "appearance": {
